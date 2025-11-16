@@ -16,6 +16,7 @@ def create_state_reward(world, c_sub, is_c_ind_valid, goal_reward, cost):
     Output:
       - reward: numpy array (n_s_ind x n_action)
     """
+    # Dimensions and initialization
     n_world, n_c_ind = is_c_ind_valid.shape
     n_c_sub = c_sub.shape[1]
     n_action = length(cost)
@@ -24,18 +25,15 @@ def create_state_reward(world, c_sub, is_c_ind_valid, goal_reward, cost):
     s_dim = [n_world, n_c_ind]
     n_s_ind = np.prod(s_dim)
     s_ind = np.arange(n_s_ind)
-    # s_sub = ind2subv(s_dim, s_ind)  # Not used in the function
 
+    # Initialize reward array
     wcg_reward = np.zeros((n_world, n_c_ind, n_goal_ind))
 
     for wi in range(n_world):
         for go in range(n_goal_obj):
             if len(world[wi]['goal_pose'][go]) > 0:
-
                 goal_pose = np.array(world[wi]['goal_pose'][go])
-                
                 goal_pose = np.tile(goal_pose[:, np.newaxis], [1, n_c_sub])
-                
 
                 comparison = (goal_pose == c_sub)
                 match_ = np.all(comparison, axis=0)
@@ -48,9 +46,8 @@ def create_state_reward(world, c_sub, is_c_ind_valid, goal_reward, cost):
                         wcg_reward[wi, goal_obj_c_ind, gi] += goal_reward[gi, go]
 
     cost = cost.astype(np.float64)
-    reward = np.tile(cost, (n_s_ind, 1))
+    reward = np.tile(-cost, (n_s_ind, 1))
     wcg_reward_sum = wcg_reward.sum(axis=2)
-    
-    reward[:, -1] += wcg_reward_sum.flatten(order='F')
 
+    reward[:, -1] += wcg_reward_sum.flatten(order='F')
     return reward
